@@ -1,6 +1,7 @@
 import "server-only";
 import nodemailer from "nodemailer";
 import { palette as P } from "./theme";
+import { SHUT_DOWN, SHUT_DOWN_NOTE } from "./shutdown";
 
 let transport: nodemailer.Transporter | null = null;
 
@@ -40,6 +41,7 @@ export function mailError(e: unknown) {
 
 /** Logs in to the mail server and sends a test to the organizer's own inbox. */
 export async function mailCheck() {
+  if (SHUT_DOWN) throw new Error(SHUT_DOWN_NOTE);
   const { host, port, user, from } = smtp();
   await mailer().verify();
   const info = await mailer().sendMail({ from, to: user, subject: "Winter Arc test email", text: "If you can read this, invite emails work. Check that the invite lands in the inbox, not spam.", html: "<p>If you can read this, <b>invite emails work</b>.</p><p>Check that invites land in the inbox, not spam.</p>" });
@@ -53,6 +55,7 @@ export const siteUrl = () => {
 };
 
 export async function sendMail(to: string, subject: string, html: string, text: string) {
+  if (SHUT_DOWN) throw new Error(SHUT_DOWN_NOTE);
   const info = await mailer().sendMail({ from: smtp().from, to, subject, html, text });
   if (info.rejected?.length) throw new Error(`The mail server rejected ${info.rejected.join(", ")}.`);
 }

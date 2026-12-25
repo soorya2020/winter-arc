@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { allParticipants } from "@/lib/db";
 import { sendDailyReminders } from "@/lib/reminders";
 import { SEASON } from "@/lib/season.ts";
+import { SHUT_DOWN } from "@/lib/shutdown";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,7 @@ export async function GET(req: NextRequest) {
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  if (SHUT_DOWN) return NextResponse.json({ skipped: "Winter Arc is shut down" });
   if (Date.now() > new Date(SEASON.strengthWeekend).getTime()) {
     return NextResponse.json({ skipped: "Season is over" });
   }

@@ -1,6 +1,7 @@
 import "server-only";
 import webpush from "web-push";
 import { db } from "./db";
+import { SHUT_DOWN, SHUT_DOWN_NOTE } from "./shutdown";
 
 // Phone notifications through the installed app. The site makes its own push keys the
 // first time they're needed and keeps them in the database, so there's nothing to set up in Vercel.
@@ -60,6 +61,7 @@ export type PushResult = { sent: number; phones: number; problem?: string };
 
 /** Sends to every phone a person turned notifications on for, and says why if none got it. */
 export async function pushReport(participantId: string, note: Note): Promise<PushResult> {
+  if (SHUT_DOWN) return { sent: 0, phones: 0, problem: SHUT_DOWN_NOTE };
   const keys = await pushKeys();
   if (!keys) return { sent: 0, phones: 0, problem: "Push keys couldn't be read from the database." };
   const { data, error } = await db().from("push_subscriptions").select("*").eq("participant_id", participantId);
